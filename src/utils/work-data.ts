@@ -11,7 +11,7 @@ export const workData: Works[] = [
     name: "belo - Technical Product Manager",
     duration: "Feb 2026 - Present",
     description:
-      "Roadmap and OKRs for the cross-border payments squad. My OKR format is now the standard for every squad.",
+      "Roadmap and OKRs for payments: every transaction in the app, local and cross-border. My OKR format is now the standard for every squad.",
     bullets: [
       "Found a ~50% drop in a payment rail's take rate, which led to a pricing review.",
       "Showed that cross-border users were 48% of active users and 74% of volume. The squad refocused on them.",

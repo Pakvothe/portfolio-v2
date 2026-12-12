@@ -1,10 +1,10 @@
 # Franco Ortiz
 
 ## About
-Franco Ortiz is a Technical Product Manager based in Buenos Aires, Argentina. He runs product for the cross-border payments squad at belo (belo.app), a LatAm fintech with 4M+ users, after four years leading its frontend and mobile engineering. On the side he builds i1n (i1n.ai), a localization tool for React and React Native.
+Franco Ortiz is a Technical Product Manager based in Buenos Aires, Argentina. He runs product for payments at belo, covering every transaction in the app (deposits, withdrawals, transfers and cross-border) (belo.app), a LatAm fintech with 4M+ users, after four years leading its frontend and mobile engineering. On the side he builds i1n (i1n.ai), a localization tool for React and React Native.
 
 ## Current role
-- Technical Product Manager at belo (Feb 2026 - Present): roadmap and OKRs for cross-border payments; payment-provider integrations in new countries; planning for squads without a tech lead; pricing and cross-border segment analysis; multi-provider routing strategy; own analysis in SQL. His OKR format became the company standard.
+- Technical Product Manager at belo (Feb 2026 - Present): roadmap and OKRs for all payments and transactions; payment-provider integrations in new countries; planning for squads without a tech lead; pricing and cross-border segment analysis; multi-provider routing strategy; own analysis in SQL. His OKR format became the company standard.
 
 ## Previous roles
 - Frontend & Mobile Lead at belo (Feb 2022 - Feb 2026): led the rewrite of the app from Flutter to React Native (five months; the app now has 4M+ users); built and managed the frontend and mobile teams.

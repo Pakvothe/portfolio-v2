@@ -1,5 +1,5 @@
 export const aboutMe1: string =
-  "I'm the product manager for cross-border payments at belo, a LatAm fintech with 4M+ users. I own pricing, payment rails and provider integrations.";
+  "I'm the product manager for payments at belo, a LatAm fintech with 4M+ users. I own every transaction in the app, from deposits and withdrawals to cross-border transfers: pricing, payment rails and provider integrations.";
 export const aboutMe2: string =
   "I started as an engineer. I led the rewrite of the belo app from Flutter to React Native in five months and ran the frontend and mobile teams for four years. In 2026 I moved to product.";
 export const aboutMe3: string =
