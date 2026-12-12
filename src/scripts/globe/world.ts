@@ -62,6 +62,7 @@ uniform float uGlobeB;
 uniform float uAccent;
 uniform vec3 uHub;
 uniform float uCamZ;
+uniform float uKick;
 varying float vA;
 varying float vHi;
 void main() {
@@ -72,6 +73,8 @@ void main() {
   // swirl in the middle of the flight
   float mid = t * (1.0 - t) * 4.0;
   p += mid * 0.35 * vec3(sin(aR * 40.0 + uTime), cos(aR * 31.0 + uTime * 0.8), sin(aR * 23.0));
+  // scroll energy: particles breathe outward with speed
+  p *= 1.0 + uKick * (0.04 + 0.08 * aR);
   vec3 w = uRot * (p * uS);
   // back-face fade for the globe chapter only
   float globe = mix(uGlobeA, uGlobeB, t);
@@ -142,7 +145,9 @@ void main() {
 // sRGB hex → 0..1 (we render straight to an sRGB canvas, no linear conversion)
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
-function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
+type Prog = { prog: WebGLProgram; u: Record<string, WebGLUniformLocation | null>; a: Record<string, number> };
+
+function compile(gl: WebGLRenderingContext, vs: string, fs: string, uniforms: string[], attribs: string[]): Prog {
   const prog = gl.createProgram()!;
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
     const sh = gl.createShader(type)!;
@@ -153,16 +158,24 @@ function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
   }
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
-  const u = (n: string) => gl.getUniformLocation(prog, n);
-  const a = (n: string) => gl.getAttribLocation(prog, n);
+  const u: Prog["u"] = {}, a: Prog["a"] = {};
+  for (const n of uniforms) u[n] = gl.getUniformLocation(prog, n);
+  for (const n of attribs) a[n] = gl.getAttribLocation(prog, n);
   return { prog, u, a };
 }
 
+const ROT = new Float32Array(9);
 function rotMat(rx: number, ry: number): Float32Array {
   const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
   // R = Rx * Ry, column-major
-  return new Float32Array([cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]);
+  ROT[0] = cy; ROT[1] = sx * sy; ROT[2] = -cx * sy;
+  ROT[3] = 0; ROT[4] = cx; ROT[5] = sx;
+  ROT[6] = sy; ROT[7] = -sx * cy; ROT[8] = cx * cy;
+  return ROT;
 }
+
+/** Same condition as the CSS/Tailwind `land` screen: text left, world right. */
+export const LAND_QUERY = "(min-aspect-ratio: 105/100) and (min-width: 768px)";
 
 export interface WorldOptions {
   canvas: HTMLCanvasElement;
@@ -173,45 +186,39 @@ export interface WorldOptions {
 export interface World {
   /** Continuous chapter position, 0..CHAPTERS-1 */
   setChapter(p: number): void;
+  /** scroll delta in px for this frame */
+  kick(v: number): void;
   destroy(): void;
 }
 
 export const CHAPTERS = POSES.length;
 
+const MAIN_U = ["uP", "uRot", "uS", "uT", "uTime", "uSize", "uGlobeA", "uGlobeB", "uAccent", "uHub", "uCamZ", "uBase", "uAmber", "uFade", "uKick", "uGlobe"];
+const ARC_U = ["uP", "uRot", "uS", "uTime", "uSize", "uCamZ", "uAmber", "uFade"];
+
 export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): World | null {
-  const gl = canvas.getContext("webgl", {
+  const ctxOpts: WebGLContextAttributes = {
     alpha: true,
     antialias: false,
     depth: false,
-    premultipliedAlpha: false,
+    premultipliedAlpha: true,
     powerPreference: "default",
     failIfMajorPerformanceCaveat: true,
-  });
+  };
+  const gl = canvas.getContext("webgl", ctxOpts);
   if (!gl) return null;
 
-  // --- Shapes ---------------------------------------------------------------
+  // --- CPU data (survives context loss) --------------------------------------
   const land = decodeLand(mobile ? 3600 : 7900);
   const N = land.length / 3;
   const r = rng(11);
-  const shapes = [land, shuffle(phone(N, r), r), shuffle(network(N, r), r), shuffle(stack(N, r), r), shuffle(ring(N, r), r)];
   const rand = new Float32Array(N);
   for (let i = 0; i < N; i++) rand[i] = r();
+  // shapes are generated lazily, the first time a segment needs them
+  const gens = [() => land, () => phone(N, r), () => network(N, r), () => stack(N, r), () => ring(N, r)];
+  const shapes: (Float32Array | undefined)[] = [land];
+  const shape = (i: number) => (shapes[i] ??= i === 0 ? land : shuffle(gens[i](), r));
 
-  const main = compile(gl, VS, FS);
-  const bufA = gl.createBuffer()!, bufB = gl.createBuffer()!, bufR = gl.createBuffer()!;
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufR);
-  gl.bufferData(gl.ARRAY_BUFFER, rand, gl.STATIC_DRAW);
-  let segA = -1;
-  function setSegment(i: number) {
-    if (i === segA) return;
-    segA = i;
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, bufA);
-    gl!.bufferData(gl!.ARRAY_BUFFER, shapes[i], gl!.DYNAMIC_DRAW);
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, bufB);
-    gl!.bufferData(gl!.ARRAY_BUFFER, shapes[Math.min(i + 1, shapes.length - 1)], gl!.DYNAMIC_DRAW);
-  }
-
-  // --- Arcs -----------------------------------------------------------------
   const SAMPLES = mobile ? 70 : 120;
   const arcPos: number[] = [], arcT: number[] = [], arcSeed: number[] = [];
   const hub = latLon(...HUB);
@@ -228,75 +235,105 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
       arcSeed.push(k / CORRIDORS.length);
     }
   });
-  const arc = compile(gl, ARC_VS, ARC_FS);
-  const arcBufs = [new Float32Array(arcPos), new Float32Array(arcT), new Float32Array(arcSeed)].map((d) => {
-    const b = gl.createBuffer()!;
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
-    return b;
-  });
+  const arcData = [new Float32Array(arcPos), new Float32Array(arcT), new Float32Array(arcSeed)];
   const arcCount = arcT.length;
+  const BASE = new Float32Array(hex("#d4d4d8")), AMBER = new Float32Array(hex("#f59e0b"));
+  const HUBV = new Float32Array(hub);
 
-  const BASE = hex("#d4d4d8"), AMBER = hex("#f59e0b");
-
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-  gl.disable(gl.DEPTH_TEST);
+  // --- GPU state (rebuilt on context restore) -------------------------------
+  let main!: Prog, arc!: Prog;
+  let bufA!: WebGLBuffer, bufB!: WebGLBuffer, bufR!: WebGLBuffer, arcBufs!: WebGLBuffer[];
+  let segA = -1;
+  function initGL() {
+    main = compile(gl!, VS, FS, MAIN_U, ["aA", "aB", "aR"]);
+    arc = compile(gl!, ARC_VS, ARC_FS, ARC_U, ["aPos", "aT", "aSeed"]);
+    bufA = gl!.createBuffer()!; bufB = gl!.createBuffer()!; bufR = gl!.createBuffer()!;
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, bufR);
+    gl!.bufferData(gl!.ARRAY_BUFFER, rand, gl!.STATIC_DRAW);
+    arcBufs = arcData.map((d) => {
+      const b = gl!.createBuffer()!;
+      gl!.bindBuffer(gl!.ARRAY_BUFFER, b);
+      gl!.bufferData(gl!.ARRAY_BUFFER, d, gl!.STATIC_DRAW);
+      return b;
+    });
+    segA = -1;
+    gl!.enable(gl!.BLEND);
+    // additive colour; alpha channel accumulates with ONE so the premultiplied
+    // compositor shows the light we wrote (no As² darkening)
+    gl!.blendFuncSeparate(gl!.SRC_ALPHA, gl!.ONE, gl!.ONE, gl!.ONE);
+    gl!.disable(gl!.DEPTH_TEST);
+  }
+  function setSegment(i: number) {
+    if (i === segA) return;
+    segA = i;
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, bufA);
+    gl!.bufferData(gl!.ARRAY_BUFFER, shape(i), gl!.DYNAMIC_DRAW);
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, bufB);
+    gl!.bufferData(gl!.ARRAY_BUFFER, shape(Math.min(i + 1, CHAPTERS - 1)), gl!.DYNAMIC_DRAW);
+  }
+  initGL();
 
   // --- Layout ---------------------------------------------------------------
-  let W = 1, H = 1, dpr = 1, camZ = 5, sizeBase = 1;
+  const landMQ = matchMedia(LAND_QUERY);
+  let camZ = 5, sizeBase = 1;
   const proj = new Float32Array(16);
   function layout() {
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
-    // cap backing store at ~2.4 MP
-    const maxPx = 2.4e6;
+    let dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+    const maxPx = 3.2e6; // cap backing store
     if (cw * ch * dpr * dpr > maxPx) dpr = Math.sqrt(maxPx / (cw * ch));
-    W = Math.round(cw * dpr); H = Math.round(ch * dpr);
-    canvas.width = W; canvas.height = H;
-    gl!.viewport(0, 0, W, H);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    gl!.viewport(0, 0, canvas.width, canvas.height);
 
     const aspect = cw / ch;
-    const fovY = (35 * Math.PI) / 180;
-    const tanY = Math.tan(fovY / 2), tanX = tanY * aspect;
-    const landscape = aspect > 1.05;
-    // object radius ~1.3: landscape fits 70% of half-height, portrait 86% of half-width
-    camZ = landscape ? 1.3 / (0.7 * tanY) : 1.3 / (0.86 * tanX);
-    // shift: landscape → right side; portrait → upper part
+    const tanY = Math.tan((35 * Math.PI) / 360), tanX = tanY * aspect;
+    const landscape = landMQ.matches;
+    camZ = landscape ? 1.3 / (0.7 * tanY) : 1.3 / (0.86 * Math.min(tanX, tanY));
     const offX = landscape ? 0.5 : 0;
-    const offY = landscape ? 0 : 0.34;
+    const offY = landscape ? 0 : aspect > 1 ? 0 : 0.36;
     const f = 1 / tanY;
     proj.set([f / aspect, 0, 0, 0, 0, f, 0, 0, -offX, -offY, -1.0002, -1, 0, 0, -0.2, 0]);
-    // keep apparent dot size consistent across screens (reference 900 px tall)
     const px = (mobile ? 2.3 : 2.1) * Math.max(0.85, Math.min(1.6, ch / 900));
     sizeBase = px * dpr * camZ;
-    dirty = true;
   }
 
   // --- State ----------------------------------------------------------------
-  let chapter = 0, shown = 0, dirty = true;
+  let chapter = 0, shown = 0;
+  let energy = 0, spinBoost = 0;
+  let lastInput = performance.now();
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const onMove = (e: PointerEvent) => {
     pointer.tx = (e.clientX / innerWidth - 0.5) * 0.4;
     pointer.ty = (e.clientY / innerHeight - 0.5) * 0.25;
+    lastInput = performance.now();
   };
   if (!mobile && !reducedMotion) addEventListener("pointermove", onMove, { passive: true });
 
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const t0 = performance.now();
-  let raf = 0, running = false, last = t0, intro = reducedMotion ? 1 : 0;
+  let raf = 0, running = false, last = t0, lastDraw = 0, intro = reducedMotion ? 1 : 0;
+  let lost = false;
+
+  function bind(buf: WebGLBuffer, loc: number, size: number) {
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, buf);
+    gl!.enableVertexAttribArray(loc);
+    gl!.vertexAttribPointer(loc, size, gl!.FLOAT, false, 0, 0);
+  }
 
   function draw(now: number) {
+    if (lost) return;
     const time = reducedMotion ? 0 : (now - t0) / 1000;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    // ease the displayed chapter toward the scroll target (smooth, also on jumps)
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
     shown += (chapter - shown) * k;
     if (Math.abs(chapter - shown) < 1e-4) shown = chapter;
-    pointer.x += (pointer.tx - pointer.x) * 0.05;
-    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
     intro = Math.min(1, intro + dt / 1.2);
+    energy *= Math.exp(-dt * 3.5);
+    spinBoost += energy * dt * 0.9;
 
     const seg = Math.min(Math.floor(shown), CHAPTERS - 2);
     const t = Math.min(1, shown - seg);
@@ -304,75 +341,73 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
     const A = POSES[seg], B = POSES[seg + 1];
     const e = t * t * (3 - 2 * t);
     const sway = Math.sin(time * 0.08) * lerp(A.spin, B.spin, e);
-    const rot = rotMat(lerp(A.rx, B.rx, e) + pointer.y, lerp(A.ry, B.ry, e) + sway + pointer.x);
+    const rot = rotMat(lerp(A.rx, B.rx, e) + pointer.y, lerp(A.ry, B.ry, e) + sway + pointer.x + spinBoost);
     const s = lerp(A.s, B.s, e);
+    const U = main.u, Ua = arc.u;
 
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT);
 
-    // main cloud
     gl!.useProgram(main.prog);
-    const bind = (buf: WebGLBuffer, loc: number, size: number) => {
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, buf);
-      gl!.enableVertexAttribArray(loc);
-      gl!.vertexAttribPointer(loc, size, gl!.FLOAT, false, 0, 0);
-    };
-    bind(bufA, main.a("aA"), 3);
-    bind(bufB, main.a("aB"), 3);
-    bind(bufR, main.a("aR"), 1);
-    gl!.uniformMatrix4fv(main.u("uP"), false, proj);
-    gl!.uniformMatrix3fv(main.u("uRot"), false, rot);
-    gl!.uniform1f(main.u("uS"), s);
-    gl!.uniform1f(main.u("uT"), t);
-    gl!.uniform1f(main.u("uTime"), time);
-    gl!.uniform1f(main.u("uSize"), sizeBase);
-    gl!.uniform1f(main.u("uGlobeA"), A.globe);
-    gl!.uniform1f(main.u("uGlobeB"), B.globe);
-    gl!.uniform1f(main.u("uAccent"), lerp(A.accent, B.accent, e));
-    gl!.uniform3fv(main.u("uHub"), hub);
-    gl!.uniform1f(main.u("uCamZ"), camZ);
-    gl!.uniform3fv(main.u("uBase"), BASE);
-    gl!.uniform3fv(main.u("uAmber"), AMBER);
-    gl!.uniform1f(main.u("uFade"), intro);
-    gl!.uniform1f(main.u("uGlobe"), lerp(A.globe, B.globe, e));
+    bind(bufA, main.a.aA, 3);
+    bind(bufB, main.a.aB, 3);
+    bind(bufR, main.a.aR, 1);
+    gl!.uniformMatrix4fv(U.uP, false, proj);
+    gl!.uniformMatrix3fv(U.uRot, false, rot);
+    gl!.uniform1f(U.uS, s);
+    gl!.uniform1f(U.uT, t);
+    gl!.uniform1f(U.uTime, time);
+    gl!.uniform1f(U.uSize, sizeBase);
+    gl!.uniform1f(U.uGlobeA, A.globe);
+    gl!.uniform1f(U.uGlobeB, B.globe);
+    gl!.uniform1f(U.uAccent, lerp(A.accent, B.accent, e));
+    gl!.uniform3fv(U.uHub, HUBV);
+    gl!.uniform1f(U.uCamZ, camZ);
+    gl!.uniform3fv(U.uBase, BASE);
+    gl!.uniform3fv(U.uAmber, AMBER);
+    gl!.uniform1f(U.uFade, intro);
+    gl!.uniform1f(U.uKick, Math.min(1, Math.abs(energy)));
+    gl!.uniform1f(U.uGlobe, lerp(A.globe, B.globe, e));
     gl!.drawArrays(gl!.POINTS, 0, N);
-    for (const n of ["aA", "aB", "aR"]) gl!.disableVertexAttribArray(main.a(n));
+    gl!.disableVertexAttribArray(main.a.aA);
+    gl!.disableVertexAttribArray(main.a.aB);
+    gl!.disableVertexAttribArray(main.a.aR);
 
-    // corridor arcs (globe chapter only)
     const arcFade = intro * Math.max(0, 1 - shown * 3);
     if (arcFade > 0.01) {
       gl!.useProgram(arc.prog);
-      bind(arcBufs[0], arc.a("aPos"), 3);
-      bind(arcBufs[1], arc.a("aT"), 1);
-      bind(arcBufs[2], arc.a("aSeed"), 1);
-      gl!.uniformMatrix4fv(arc.u("uP"), false, proj);
-      gl!.uniformMatrix3fv(arc.u("uRot"), false, rot);
-      gl!.uniform1f(arc.u("uS"), s);
-      gl!.uniform1f(arc.u("uTime"), time);
-      gl!.uniform1f(arc.u("uSize"), sizeBase * 1.5);
-      gl!.uniform1f(arc.u("uCamZ"), camZ);
-      gl!.uniform3fv(arc.u("uAmber"), AMBER);
-      gl!.uniform1f(arc.u("uFade"), arcFade);
+      bind(arcBufs[0], arc.a.aPos, 3);
+      bind(arcBufs[1], arc.a.aT, 1);
+      bind(arcBufs[2], arc.a.aSeed, 1);
+      gl!.uniformMatrix4fv(Ua.uP, false, proj);
+      gl!.uniformMatrix3fv(Ua.uRot, false, rot);
+      gl!.uniform1f(Ua.uS, s);
+      gl!.uniform1f(Ua.uTime, time);
+      gl!.uniform1f(Ua.uSize, sizeBase * 1.5);
+      gl!.uniform1f(Ua.uCamZ, camZ);
+      gl!.uniform3fv(Ua.uAmber, AMBER);
+      gl!.uniform1f(Ua.uFade, arcFade);
       gl!.drawArrays(gl!.POINTS, 0, arcCount);
-      for (const n of ["aPos", "aT", "aSeed"]) gl!.disableVertexAttribArray(arc.a(n));
+      gl!.disableVertexAttribArray(arc.a.aPos);
+      gl!.disableVertexAttribArray(arc.a.aT);
+      gl!.disableVertexAttribArray(arc.a.aSeed);
     }
-    dirty = false;
   }
 
-  // Mobile: ~30 fps when nothing moves, full rate while morphing.
-  let skip = false;
+  // Time-based frame budget: full rate (≤60 fps) while something moves,
+  // 30 fps ambient, 15 fps after 6 s without scroll/pointer input.
   function frame(now: number) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    const busy = Math.abs(chapter - shown) > 1e-3 || intro < 1;
-    if (mobile && !busy) {
-      skip = !skip;
-      if (skip) return;
-    }
+    const busy = Math.abs(chapter - shown) > 1e-3 || intro < 1 || Math.abs(energy) > 0.01;
+    const idle = now - lastInput > 6000;
+    const budget = busy ? 15.5 : idle ? 66 : mobile ? 33 : 16.5;
+    if (now - lastDraw < budget) return;
+    lastDraw = now;
     draw(now);
   }
   function start() {
-    if (running || reducedMotion) return;
+    if (running || reducedMotion || lost) return;
     running = true;
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -384,12 +419,32 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
   const once = () => requestAnimationFrame((n) => draw(n));
 
   layout();
-  const ro = new ResizeObserver(() => { layout(); if (!running) once(); });
+  const relayout = () => { layout(); if (!running) once(); };
+  const ro = new ResizeObserver(relayout);
   ro.observe(canvas);
+  landMQ.addEventListener("change", relayout);
   const onVis = () => (document.hidden ? stop() : reducedMotion ? once() : start());
   document.addEventListener("visibilitychange", onVis);
 
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); stop(); canvas.style.display = "none"; });
+  const root = document.documentElement;
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    lost = true;
+    stop();
+    root.classList.remove("has-world");
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    try {
+      initGL();
+      lost = false;
+      layout();
+      root.classList.add("has-world");
+      if (reducedMotion) once();
+      else start();
+    } catch {
+      /* stay hidden */
+    }
+  });
 
   if (reducedMotion) once();
   else start();
@@ -397,12 +452,18 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
   return {
     setChapter(p) {
       chapter = Math.min(CHAPTERS - 1, Math.max(0, p));
+      lastInput = performance.now();
       if (reducedMotion) once();
-      else if (!dirty) dirty = true;
+    },
+    kick(v) {
+      if (reducedMotion) return;
+      const e = Math.max(-1.2, Math.min(1.2, v / 60));
+      if (Math.abs(e) > Math.abs(energy)) energy = e;
     },
     destroy() {
       stop();
       ro.disconnect();
+      landMQ.removeEventListener("change", relayout);
       removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", onVis);
     },

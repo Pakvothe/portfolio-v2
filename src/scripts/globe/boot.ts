@@ -19,6 +19,11 @@ function chapterProgress(tops: number[], vh: number): number {
 
 export function bootMotion() {
   const root = document.documentElement;
+  (window as unknown as { __motion?: boolean }).__motion = true;
+  if (!("IntersectionObserver" in window)) {
+    root.classList.remove("js");
+    return;
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // --- Reveal on view ------------------------------------------------------
@@ -42,6 +47,23 @@ export function bootMotion() {
   const hudLabel = document.getElementById("hud-label");
   const hudBar = document.getElementById("hud-bar");
   const rails = document.querySelectorAll<HTMLElement>("[data-rail]");
+
+  // --- Scrub: every [data-scrub] element gets --p (-1 below .. 0 centred .. 1 above)
+  // and --pa = |p|, updated in the same frame as the world. Only elements near
+  // the viewport are measured (IntersectionObserver keeps the active set).
+  const scrubActive = new Set<HTMLElement>();
+  const scrubIO = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        if (e.isIntersecting) scrubActive.add(el);
+        else scrubActive.delete(el);
+      }
+      onScroll();
+    },
+    { rootMargin: "25% 0px 25% 0px" },
+  );
+  if (!reduced) document.querySelectorAll<HTMLElement>("[data-scrub]").forEach((el) => scrubIO.observe(el));
   const listeners: ChapterListener[] = [];
 
   let tops: number[] = [];
@@ -54,8 +76,12 @@ export function bootMotion() {
   };
   measure();
   new ResizeObserver(() => { measure(); onScroll(); }).observe(document.body);
+  addEventListener("resize", () => { measure(); onScroll(); }, { passive: true });
 
   let active = -1;
+  let lastY = scrollY;
+  let velocity = 0;
+  const velListeners: ((v: number) => void)[] = [];
   let ticking = false;
   function update() {
     ticking = false;
@@ -74,11 +100,29 @@ export function bootMotion() {
     }
     if (hudBar) hudBar.style.transform = `scaleX(${(scrollY / maxScroll).toFixed(4)})`;
 
+    // read all rects first, then write (no layout thrash)
+    const reads: [HTMLElement, number][] = [];
+    for (const el of scrubActive) {
+      const r = el.getBoundingClientRect();
+      const span = (vh + r.height) / 2;
+      reads.push([el, Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / span))]);
+    }
+    for (const [el, p] of reads) {
+      el.style.setProperty("--p", p.toFixed(3));
+      el.style.setProperty("--pa", Math.abs(p).toFixed(3));
+    }
+
+    // scroll velocity → world (spin/kick), decays inside the world
+    const y = scrollY;
+    velocity = y - lastY;
+    lastY = y;
+    for (const l of velListeners) l(velocity);
+
     for (const rail of rails) {
       const r = rail.getBoundingClientRect();
       if (r.bottom < -vh || r.top > vh * 2) continue;
       const fill = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
-      rail.style.setProperty("--fill", fill.toFixed(4));
+      (rail.querySelector<HTMLElement>("[data-rail-fill]") ?? rail).style.setProperty("--fill", fill.toFixed(4));
     }
   }
   function onScroll() {
@@ -104,6 +148,7 @@ export function bootMotion() {
       if (!world) return;
       root.classList.add("has-world");
       listeners.push((p) => world.setChapter(p));
+      velListeners.push((v) => world.kick(v));
       world.setChapter(chapterProgress(tops, vh));
     } catch (err) {
       console.warn("world disabled", err);

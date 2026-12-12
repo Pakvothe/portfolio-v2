@@ -15,7 +15,7 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
 <!doctype html>
 <html lang="en">
   <head>
-    <script is:inline>document.documentElement.classList.add("js")</script>
+    <script is:inline>(function(d){d.classList.add("js");setTimeout(function(){if(!window.__motion)d.classList.remove("js")},3000)})(document.documentElement)</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#18181b" />
@@ -70,7 +70,7 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
           "name": "Franco Ortiz",
           "url": "https://franco-ortiz.com",
           "jobTitle": "Technical Product Manager",
-          "description": "Technical Product Manager at belo, a LatAm fintech with 3.5M+ users. Runs product for cross-border payments after four years leading mobile engineering.",
+          "description": "Technical Product Manager at belo, a LatAm fintech with 4M+ users. Runs product for cross-border payments after four years leading mobile engineering.",
           "email": "fr.dv.ortiz@gmail.com",
           "sameAs": [
             "https://www.linkedin.com/in/franco-david-ortiz/",
@@ -186,11 +186,25 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
     }
   }
   .chapter { position: relative; z-index: 1; }
+  /* anchor jumps land with the heading high on screen, after the morph */
+  .chapter:not(#main) { scroll-margin-top: -2rem; }
+  @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
+    .chapter:not(#main) { scroll-margin-top: -38svh; }
+  }
+  html:not(.has-world) #globe { visibility: hidden; }
+  @media print {
+    .js [data-reveal]:not(.in), .js .words:not(.in) .w { opacity: 1 !important; transform: none !important; }
+    #globe, .world-glow, .hud { display: none; }
+  }
   /* Portrait: every chapter after the hero opens with an empty "stage" where the morph plays. */
   @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
-    .chapter + .chapter { padding-top: 50svh !important; }
+    .chapter:not(#main) { padding-top: 50svh !important; }
+    /* hero: the globe gets the top of the screen, text sits below it */
+    #main .chapter-col { padding-top: 40svh; }
+    #main .scrim { background: linear-gradient(to bottom, rgba(24, 24, 27, 0) 0, rgba(24, 24, 27, 0.75) 5rem); border: 0; }
   }
   .link { color: #f59e0b; font-weight: 600; text-underline-offset: 4px; }
+  .tap { display: inline-block; padding: 0.7rem 0.25rem; margin: -0.7rem 0; }
   .link:hover { color: #fbbf24; text-decoration: underline; }
   .btn-outline {
     display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.2rem;
@@ -208,6 +222,32 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
   .js [data-reveal]:not(.in) { opacity: 0; transform: translateY(28px); }
   .js [data-reveal="left"]:not(.in) { transform: translateX(-32px); }
   .js [data-reveal="scale"]:not(.in) { transform: scale(0.94); }
+  /* Scroll scrub: --p in [-1, 1] (below → centred → above), --pa = |p|. Set by boot.ts.
+     Without JS or with reduced motion the vars stay unset → everything at rest. */
+  .s-hero {
+    transform: translate3d(0, calc(clamp(0, var(--p, 0), 1) * -90px), 0);
+    opacity: calc(1 - clamp(0, var(--p, 0), 1) * 1.6);
+  }
+  .s-par { transform: translate3d(0, calc(var(--p, 0) * -36px), 0); }
+  .s-head .h-line { transform: scaleX(calc(1 - var(--pa, 0) * 0.8)); transform-origin: left; }
+  .s-head h2 { transform: translate3d(calc(var(--p, 0) * -18px), 0, 0); }
+  .s-left, .s-right {
+    transform: translate3d(calc(var(--pa, 0) * var(--dir, -1) * 48px), 0, 0) scale(calc(1 - var(--pa, 0) * 0.05));
+    opacity: calc(1 - var(--pa, 0) * 0.7);
+  }
+  .s-right { --dir: 1; }
+  .s-depth {
+    transform: translate3d(calc(var(--pa, 0) * -14px), 0, 0) scale(calc(1 - var(--pa, 0) * 0.04));
+    opacity: calc(1 - var(--pa, 0) * 0.55);
+    transform-origin: left center;
+  }
+  .s-lift {
+    transform: translate3d(0, calc(var(--p, 0) * -22px + var(--pa, 0) * 18px), 0) scale(calc(1 - var(--pa, 0) * 0.06));
+    opacity: calc(1 - var(--pa, 0) * 0.6);
+  }
+  .s-zoom { transform: scale(calc(1.06 - var(--pa, 0) * 0.14)); opacity: calc(1 - var(--pa, 0) * 0.5); transform-origin: left center; }
+  [data-scrub] { will-change: transform; }
+
   /* Word-by-word headings */
   .words .w { display: inline-block; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.8s; transition-delay: calc(var(--w) * 45ms); }
   .js .words:not(.in) .w { opacity: 0; transform: translateY(0.6em) rotate(3deg); }

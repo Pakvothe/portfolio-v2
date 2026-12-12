@@ -12,8 +12,6 @@ export const contact = {
 const ptm = {
   takeRate:
     "Found a ~50% drop in the take rate of a payment rail with six-figure monthly revenue that nobody had flagged; the analysis triggered the pricing review.",
-  metric96:
-    "Caught a revenue metric off by 96% (wrong source table), found the right source and documented it company-wide.",
   analytics:
     "Stopped a four-year analytics contract priced at twice the incumbent tool; led the evaluation of alternatives with six-figure annual savings.",
   crossBorder:
@@ -36,7 +34,7 @@ const ptm = {
 
 const lead = {
   rewrite:
-    "Led the rewrite of the belo app from Flutter to React Native: 3.5M users, five months.",
+    "Led the rewrite of the belo app from Flutter to React Native in five months, for an app now used by 4M+ people.",
   team: "Built and managed the frontend and mobile teams: hiring, 1:1s, performance reviews, mentoring.",
   architecture:
     "Owned mobile architecture and performance on iOS and Android for a regulated fintech operating in several countries.",
@@ -111,11 +109,11 @@ export const variants: Record<Variant, CvVariant> = {
     headline:
       "Technical Product Manager · Payments & cross-border fintech · ex Mobile Engineering Lead",
     summary:
-      "Technical Product Manager at belo, a LatAm fintech with 3.5M+ users, after four years leading its mobile engineering. I run product for cross-border payments: roadmap, OKRs, payment-provider integrations in new countries and the SQL analysis behind every decision. I am most useful where regulation, payment providers and product have to fit in the same decision. I build with AI agents daily.",
+      "Technical Product Manager at belo, a LatAm fintech with 4M+ users, after four years leading its mobile engineering. I run product for cross-border payments: roadmap, OKRs, payment-provider integrations in new countries and the SQL analysis behind every decision. I am most useful where regulation, payment providers and product have to fit in the same decision. I build with AI agents daily.",
     roles: [
       ptmRole(
         "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech.",
-        [ptm.takeRate, ptm.metric96, ptm.analytics, ptm.integration, ptm.i18n, ptm.okr, ptm.planning, ptm.usLaunch],
+        [ptm.takeRate, ptm.crossBorder, ptm.analytics, ptm.integration, ptm.i18n, ptm.okr, ptm.planning, ptm.usLaunch],
       ),
       leadRole([lead.rewrite, lead.team, lead.architecture]),
       i1n,
@@ -134,11 +132,11 @@ export const variants: Record<Variant, CvVariant> = {
     headline:
       "Product Manager · Payments & cross-border fintech · engineering background",
     summary:
-      "Product manager for cross-border payments at belo, a LatAm fintech with 3.5M+ users. I own the roadmap and OKRs of the squad (my format became the company standard), defined pricing principles adopted company-wide, and my analysis found revenue problems nobody was tracking. Four years leading the mobile team before this, so I write my own SQL and read the code before asking for an estimate.",
+      "Product manager for cross-border payments at belo, a LatAm fintech with 4M+ users. I own the roadmap and OKRs of the squad (my format became the company standard), defined pricing principles adopted company-wide, and my analysis found revenue problems nobody was tracking. Four years leading the mobile team before this, so I write my own SQL and read the code before asking for an estimate.",
     roles: [
       ptmRole(
         "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech.",
-        [ptm.takeRate, ptm.crossBorder, ptm.pricing, ptm.okr, ptm.analytics, ptm.metric96, ptm.routing, ptm.usLaunch],
+        [ptm.takeRate, ptm.crossBorder, ptm.pricing, ptm.okr, ptm.analytics, ptm.routing, ptm.usLaunch],
       ),
       leadRole([lead.rewrite, lead.team]),
       i1n,
@@ -157,11 +155,11 @@ export const variants: Record<Variant, CvVariant> = {
     headline:
       "Engineering Lead · Mobile & Frontend · Technical Product Manager",
     summary:
-      "Engineering lead turned technical PM. Four years leading belo's frontend and mobile teams (3.5M+ users): led the Flutter to React Native rewrite in five months, built the team through hiring and performance reviews, owned mobile architecture. Since 2026 I run product for cross-border payments, which means I bring the business context into architecture decisions and still run planning for squads without a tech lead.",
+      "Engineering lead turned technical PM. Four years leading belo's frontend and mobile teams (4M+ users today): led the Flutter to React Native rewrite in five months, built the team through hiring and performance reviews, owned mobile architecture. Since 2026 I run product for cross-border payments, which means I bring the business context into architecture decisions and still run planning for squads without a tech lead.",
     roles: [
       ptmRole(
         "Run product for the cross-border payments squad, still hands-on with architecture and data.",
-        [ptm.integration, ptm.planning, ptm.i18n, ptm.metric96, ptm.takeRate, ptm.analytics, ptm.okr],
+        [ptm.integration, ptm.planning, ptm.i18n, ptm.takeRate, ptm.analytics, ptm.okr],
       ),
       leadRole([lead.rewrite, lead.team, lead.architecture, lead.web]),
       i1n,

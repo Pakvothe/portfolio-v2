@@ -11,23 +11,25 @@ const socials = [
 
 <section id="contact" data-chapter="Contact" aria-labelledby="contact-title" class="chapter min-h-screen min-h-[100svh] flex items-center py-28">
   <div class="w-full max-w-6xl mx-auto px-6 md:pl-24 md:pr-8">
-    <address class="not-italic max-w-xl scrim">
+    <div class="max-w-xl scrim">
       <SectionHead n="05" eyebrow="Get in touch" title="Have a role, a project or a question?" id="contact-title" />
+      <address class="not-italic">
       <p data-reveal class="text-base sm:text-lg text-secondary/80 leading-relaxed">
         Write me. Email is the fastest way, and I answer every message.
       </p>
-      <a data-reveal="scale" href="mailto:fr.dv.ortiz@gmail.com?Subject=Job%20Offer" class="mail mt-8">
+      <a data-scrub class="s-zoom mail mt-8" href="mailto:fr.dv.ortiz@gmail.com?Subject=Job%20Offer">
         <span>fr.dv.ortiz@gmail.com</span>
         <Icon name="lucide:arrow-up-right" class="w-6 h-6 sm:w-8 sm:h-8 mail-arrow" aria-hidden="true" />
       </a>
-      <div data-reveal class="mt-8 flex gap-2">
+      <div data-reveal class="mt-8 flex flex-wrap gap-2">
         {socials.map((s) => (
           <a href={s.href} target="_blank" rel="noopener noreferrer" class="pill">
             <Icon name={s.icon} class="w-4 h-4" aria-hidden="true" />{s.label}
           </a>
         ))}
       </div>
-    </address>
+      </address>
+    </div>
   </div>
 </section>
 

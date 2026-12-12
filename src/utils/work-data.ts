@@ -11,10 +11,12 @@ export const workData: Works[] = [
     name: "belo - Technical Product Manager",
     duration: "Feb 2026 - Present",
     description:
-      "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech with 3.5M+ users. My OKR format became the company standard for every squad.",
+      "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech with 4M+ users. My OKR format became the company standard for every squad.",
     bullets: [
       "Found a ~50% drop in the take rate of a payment rail that nobody had flagged; the analysis triggered the pricing review.",
-      "Caught a revenue metric that was off by 96% (wrong source table), found the right source and documented it company-wide.",
+      "Ran the first quantitative analysis of the cross-border segment (48% of active users, 74% of volume); it redefined the squad's focus.",
+      "Defined the deposit pricing principle the company adopted as a guideline.",
+      "Designed the multi-provider routing strategy that became a company-level quality KR.",
       "Stopped a four-year analytics contract priced at twice the incumbent tool and led the evaluation of alternatives.",
       "Took a new-country payment integration from kickoff to internal release in 11 days, with account opening in about 4 seconds.",
       "Turned a one-off regulatory requirement into a reusable localization capability, shipped the same day.",
@@ -28,7 +30,7 @@ export const workData: Works[] = [
     description:
       "Led the frontend and mobile teams of a fintech operating in several countries, from the first React Native commit to a team running two app stores.",
     bullets: [
-      "Led the rewrite of the belo app from Flutter to React Native: 3.5M users, five months.",
+      "Led the rewrite of the belo app from Flutter to React Native in five months, for an app now used by 4M+ people.",
       "Built and managed the frontend and mobile teams: hiring, 1:1s, performance reviews, mentoring.",
       "Owned mobile architecture and performance on iOS and Android.",
       "Shipped the web side too: SEO, the BeloPay transaction web app and an internal compliance dashboard.",

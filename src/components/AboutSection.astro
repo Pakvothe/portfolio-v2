@@ -4,7 +4,7 @@ import { aboutMe1, aboutMe2, aboutMe3, aboutMe4, aboutMe5 } from "../utils/about
 
 const findings = [
   { k: "~50%", t: "drop in a payment rail's take rate that nobody had flagged" },
-  { k: "96%", t: "error in a revenue metric reading from the wrong table" },
+  { k: "74%", t: "of the volume came from a segment that was 48% of the users" },
   { k: "2×", t: "the price of the tool we already had, on a four-year contract" },
 ];
 ---
@@ -18,14 +18,14 @@ const findings = [
 
       <ul class="mt-8 grid gap-3" aria-label="Things I found">
         {findings.map((f, i) => (
-          <li data-reveal="left" style={`--i:${i}`} class="finding">
+          <li data-scrub style={`--i:${i}`} class={`finding ${i % 2 ? "s-right" : "s-left"}`}>
             <span class="finding-k tabular-nums">{f.k}</span>
             <span class="text-sm sm:text-base text-secondary/80">{f.t}</span>
           </li>
         ))}
       </ul>
 
-      <p data-reveal class="mt-8 text-base sm:text-lg text-secondary/75 leading-relaxed">{aboutMe3}</p>
+      <p data-reveal class="mt-8 text-base sm:text-lg text-secondary/75 leading-relaxed"><span class="block s-par" data-scrub>{aboutMe3}</span></p>
       <p data-reveal class="mt-5 text-base sm:text-lg text-secondary/75">
         {aboutMe4}<a href="#contact" class="link">{aboutMe5}</a>
       </p>
@@ -36,7 +36,7 @@ const findings = [
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         </a>
         <span class="text-secondary/60">
-          Read it online: <a href="/cv/" class="link">/cv</a> · <a href="/cv/product/" class="link">product</a> · <a href="/cv/engineering/" class="link">engineering</a>
+          Read it online: <a href="/cv/" class="link tap">/cv</a> · <a href="/cv/product/" class="link tap">product</a> · <a href="/cv/engineering/" class="link tap">engineering</a>
         </span>
       </div>
     </div>

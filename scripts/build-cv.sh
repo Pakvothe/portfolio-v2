@@ -3,7 +3,7 @@
 # stamps PDF metadata, and leaves the files in public/ (served by the site).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 PORT=4399
 bun run build >/dev/null
 bun run preview -- --port $PORT >/tmp/cv-preview.log 2>&1 &

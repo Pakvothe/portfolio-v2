@@ -2,14 +2,14 @@
 import { Icon } from "astro-icon/components";
 
 const stats = [
-  { value: "3.5M+", label: "users on the app I rebuilt" },
+  { value: "4M+", label: "users on the product I work on" },
   { value: "11 days", label: "new-country rail, kickoff to release" },
-  { value: "96%", label: "revenue metric error caught" },
+  { value: "~50%", label: "take-rate drop I found on a payment rail" },
 ];
 
 const phrases = [
   "Payment rails, pricing and the SQL behind them",
-  "Ex mobile lead, 3.5M users on React Native",
+  "Ex mobile lead: rebuilt the app in React Native",
   "Building with AI agents every day",
   "Building i1n.ai on the side",
 ];
@@ -23,8 +23,8 @@ const socials = [
 ---
 
 <section id="main" data-chapter="Hello" aria-label="Introduction" class="chapter relative min-h-screen min-h-[100svh] flex">
-  <div class="chapter-col w-full max-w-6xl mx-auto px-6 md:pl-24 md:pr-8 flex flex-col justify-end land:justify-center pb-28 land:pb-0">
-    <div class="max-w-xl scrim">
+  <div class="chapter-col w-full max-w-6xl mx-auto px-6 md:pl-24 md:pr-8 flex flex-col justify-end land:justify-center pb-28 land:py-16">
+    <div class="max-w-xl scrim s-hero" data-scrub>
       <p class="intro text-[11px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-primary mb-5" style="--d:0">
         Technical Product Manager · belo
       </p>
@@ -32,7 +32,7 @@ const socials = [
         Franco <br />Ortiz
       </h1>
       <p class="intro intro-solid text-base sm:text-xl text-secondary/80 mt-6 leading-relaxed" style="--d:2">
-        I run product for cross-border payments at a LatAm fintech. I got here from the code side, after four years leading mobile engineering.
+        I run product for cross-border payments at a LatAm fintech: pricing, rails and the numbers behind every call. Before that, four years leading mobile engineering.
       </p>
 
       <div class="intro rotator mt-4 text-sm sm:text-base text-accent/80" style="--d:3" aria-hidden="true">
@@ -54,7 +54,7 @@ const socials = [
       <dl class="intro grid grid-cols-3 gap-4 sm:gap-8 mt-12 max-w-lg" style="--d:5">
         {stats.map((s, i) => (
           <div class="stat" style={`--s:${i}`}>
-            <dt class="order-2 block text-[11px] sm:text-xs text-secondary/60 mt-1 leading-snug">{s.label}</dt>
+            <dt class="order-2 block text-[11px] sm:text-xs text-secondary/60 mt-3 leading-snug">{s.label}</dt>
             <dd class="order-1 text-2xl sm:text-4xl font-bold text-text tabular-nums">{s.value}</dd>
           </div>
         ))}

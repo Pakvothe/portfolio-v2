@@ -9,8 +9,10 @@ import { workData } from "../utils/work-data";
       <SectionHead n="03" eyebrow="Experience" title="What changed because I was there" id="works-title" />
 
       <ol class="timeline" data-rail>
+        <span class="rail-fill" data-rail-fill aria-hidden="true"></span>
         {workData.map((work, i) => (
           <li data-reveal style={`--i:${Math.min(i, 2)}`} class="job">
+            <div class="s-depth" data-scrub>
             <span class="job-dot" aria-hidden="true"></span>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
               <h3 class="text-lg sm:text-xl font-semibold text-text">
@@ -22,10 +24,11 @@ import { workData } from "../utils/work-data";
             {work.bullets && (
               <ul class="mt-4 space-y-2.5">
                 {work.bullets.map((b) => (
-                  <li class="bullet text-[15px] text-secondary/75 leading-relaxed">{b}</li>
+                  <li class="bullet text-[15px] text-secondary/75 leading-relaxed" data-scrub>{b}</li>
                 ))}
               </ul>
             )}
+            </div>
           </li>
         ))}
       </ol>
@@ -35,17 +38,18 @@ import { workData } from "../utils/work-data";
 
 <style>
   .timeline { position: relative; padding-left: 1.75rem; }
-  .timeline::before, .timeline::after {
+  .timeline::before, .rail-fill {
     content: ""; position: absolute; left: 0.3rem; top: 0.4rem; bottom: 0; width: 2px; border-radius: 2px;
   }
   .timeline::before { background: rgba(212, 212, 216, 0.1); }
+  .rail-fill { display: block; list-style: none; }
   /* The rail fills as you scroll (set by boot.ts as --fill). */
-  .timeline::after {
+  .rail-fill {
     background: linear-gradient(#fbbf24, #f59e0b);
     transform-origin: top; transform: scaleY(var(--fill, 1));
     box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
   }
-  .js .timeline::after { transform: scaleY(var(--fill, 0)); }
+  .js .rail-fill { transform: scaleY(var(--fill, 0)); }
   .job { position: relative; padding-bottom: 3rem; }
   .job:last-child { padding-bottom: 0; }
   .job-dot {
@@ -54,6 +58,9 @@ import { workData } from "../utils/work-data";
     transition: border-color 0.5s, box-shadow 0.5s, background 0.5s;
   }
   .job.in .job-dot { border-color: #f59e0b; background: #f59e0b; box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.15); }
-  .bullet { position: relative; padding-left: 1.1rem; }
+  .bullet { position: relative; padding-left: 1.1rem; transition: color 0.3s; }
+  /* bullet lights up while it crosses the middle band of the screen */
+  .bullet { color: rgb(212 212 216 / calc(0.85 - var(--pa, 0) * 0.35)); }
+  .bullet::before { transform: scaleX(calc(1.6 - var(--pa, 0) * 1.2)); transform-origin: left; }
   .bullet::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 0.45rem; height: 1px; background: #f59e0b; }
 </style>

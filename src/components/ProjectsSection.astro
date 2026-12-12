@@ -17,9 +17,9 @@ const featured = [
   },
   {
     name: "belo",
-    tag: "Led the rewrite · 3.5M+ users",
+    tag: "Led the rewrite · 4M+ users",
     link: "https://belo.app",
-    p1: "Crypto and fiat wallet with 3.5M+ users, built with React Native for Android and iOS. I led the full rewrite from Flutter to React Native in five months.",
+    p1: "Crypto and fiat wallet with 4M+ users, built with React Native for Android and iOS. I led the full rewrite from Flutter to React Native in five months.",
     p2: "Managed the engineering team and the release process to both app stores. Stack: React Native, MobX, Axios, Jest.",
     images: [
       { src: belo1, alt: "belo app, wallet home screen" },
@@ -36,10 +36,10 @@ const featured = [
 
       <div class="grid gap-8">
         {featured.map((f) => (
-          <article data-reveal class="card" data-tilt>
+          <article class="card" data-tilt data-scrub>
             <div class="card-media">
               {f.images.map((img) => (
-                <Image src={img.src} alt={img.alt} widths={[360, 720]} sizes="(min-width: 768px) 320px, 45vw" loading="lazy" class="card-img" />
+                <Image src={img.src} alt={img.alt} widths={f.images.length > 1 ? [360, 720] : [640, 960, 1280]} sizes={f.images.length > 1 ? "(min-width: 768px) 300px, 45vw" : "(min-width: 768px) 600px, 92vw"} loading="lazy" class="card-img" />
               ))}
             </div>
             <div class="p-6 sm:p-7">
@@ -57,7 +57,7 @@ const featured = [
       <h3 data-reveal class="mt-16 mb-5 text-sm font-semibold tracking-[0.2em] uppercase text-secondary/60">More projects</h3>
       <ul class="grid sm:grid-cols-2 gap-3">
         {projectsData.map((p, i) => (
-          <li data-reveal style={`--i:${i % 2}`}>
+          <li data-scrub class="s-lift" style={`--i:${i % 2}`}>
             <a href={p.link} target="_blank" rel="noopener noreferrer" class="mini">
               <span class="flex items-center justify-between gap-3 font-semibold text-text">
                 {p.name}
@@ -76,8 +76,12 @@ const featured = [
   .card {
     position: relative; overflow: hidden; border-radius: 1.25rem;
     background: rgba(24, 24, 27, 0.82); border: 1px solid rgba(255, 255, 255, 0.07);
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.3s, opacity 0.9s;
+    transform: perspective(1000px)
+      translate3d(0, calc(var(--p, 0) * -30px), calc(var(--pa, 0) * -80px))
+      rotateX(calc(var(--rx, 0deg) + var(--p, 0) * -9deg)) rotateY(var(--ry, 0deg));
+    opacity: calc(1 - var(--pa, 0) * 0.45);
+    will-change: transform;
+    transition: border-color 0.3s;
   }
   .card:hover { border-color: rgba(245, 158, 11, 0.35); }
   .card::after {
@@ -86,8 +90,9 @@ const featured = [
   }
   .card:hover::after { opacity: 1; }
   .card-media { display: flex; gap: 2px; background: #111113; aspect-ratio: 16 / 8; overflow: hidden; }
-  .card-img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .card-img { translate: 0 calc(var(--p, 0) * 6%); scale: 1.12; flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1); }
   .card:hover .card-img { transform: scale(1.04); }
+  .card-media { position: relative; }
   .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
   .card-link:focus-visible { outline: none; }
   .card:has(.card-link:focus-visible) { outline: 2px solid #f59e0b; outline-offset: 3px; }
