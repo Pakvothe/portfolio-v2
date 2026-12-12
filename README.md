@@ -4,13 +4,14 @@
 
 ## Overview
 
-Personal portfolio for Franco Ortiz, Technical Product Manager at belo and ex Frontend & Mobile Lead. Side project: [i1n](https://i1n.ai).
+Personal site of Franco Ortiz, Technical Product Manager for payments at belo and former Frontend & Mobile Lead. A point-cloud globe in raw WebGL morphs as you scroll (globe, phone, network, stack, ring) and the content moves with it. Side project: [i1n](https://i1n.ai).
 
 **Live:** [franco-ortiz.com](https://franco-ortiz.com/)
 
 ## Tech Stack
 
-- **Framework:** Astro (static, zero JS by default)
+- **Framework:** Astro (static)
+- **3D:** raw WebGL in TypeScript, no libraries (~37 KB), lazy-loaded after first paint
 - **Styling:** TailwindCSS
 - **Icons:** astro-icon (Lucide + Simple Icons)
 - **Font:** Inter Variable (self-hosted via @fontsource)
@@ -29,13 +30,15 @@ src/
 │   └── 404.astro              # Redirect to /
 ├── components/
 │   ├── Sidebar.astro          # Desktop sidebar + mobile bottom bar
-│   ├── MainSection.astro      # Hero with typing animation
+│   ├── MainSection.astro      # Hero with stats and rotating lines
 │   ├── AboutSection.astro     # About / bio
-│   ├── WorkSection.astro      # Work experience
-│   ├── ProjectsSection.astro  # Highlighted + expandable projects
+│   ├── WorkSection.astro      # Experience timeline + case study
+│   ├── ProjectsSection.astro  # Featured projects
+│   ├── SectionHead.astro      # Section headings
 │   ├── ContactSection.astro   # Contact info
 │   └── Footer.astro           # Footer
-├── utils/                     # Static data (work, projects, about)
+├── scripts/globe/             # WebGL world (world.ts), shapes, scroll choreography (boot.ts)
+├── utils/                     # Static data (work, projects, about, cv)
 └── assets/                    # Images (optimized at build time)
 
 public/
