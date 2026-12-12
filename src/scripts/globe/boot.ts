@@ -58,6 +58,8 @@ export function bootMotion() {
         const el = e.target as HTMLElement;
         if (e.isIntersecting) scrubActive.add(el);
         else scrubActive.delete(el);
+        // promote to a layer only while near the viewport (colour-only scrubs never)
+        if (el.dataset.scrub !== "color") el.style.willChange = e.isIntersecting ? "transform, opacity" : "";
       }
       onScroll();
     },
@@ -66,6 +68,18 @@ export function bootMotion() {
   if (!reduced) document.querySelectorAll<HTMLElement>("[data-scrub]").forEach((el) => scrubIO.observe(el));
   const listeners: ChapterListener[] = [];
 
+  // Untransformed document geometry (offsetTop ignores transforms), so --p never
+  // depends on the previous --p.
+  const geo = new WeakMap<HTMLElement, { top: number; h: number }>();
+  const docTop = (el: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    return y;
+  };
+  const scrubEls = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
+  const hero = document.querySelector<HTMLElement>(".s-hero");
+  let heroInert = false;
+
   let tops: number[] = [];
   let vh = innerHeight;
   let maxScroll = 1;
@@ -73,6 +87,7 @@ export function bootMotion() {
     vh = innerHeight;
     tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
     maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    for (const el of scrubEls) geo.set(el, { top: docTop(el), h: el.offsetHeight });
   };
   measure();
   new ResizeObserver(() => { measure(); onScroll(); }).observe(document.body);
@@ -100,16 +115,27 @@ export function bootMotion() {
     }
     if (hudBar) hudBar.style.transform = `scaleX(${(scrollY / maxScroll).toFixed(4)})`;
 
-    // read all rects first, then write (no layout thrash)
-    const reads: [HTMLElement, number][] = [];
+    // p from cached geometry: 0 while the screen centre is inside the element's
+    // "reading band" (tall blocks stay at rest while being read), ±1 off-screen.
+    const c = scrollY + vh / 2;
     for (const el of scrubActive) {
-      const r = el.getBoundingClientRect();
-      const span = (vh + r.height) / 2;
-      reads.push([el, Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / span))]);
-    }
-    for (const [el, p] of reads) {
+      const g = geo.get(el);
+      if (!g) continue;
+      const half = Math.min(g.h / 2, vh * 0.25);
+      const mid = g.top + g.h / 2;
+      const band = g.h / 2 - half; // half-width of the rest band
+      const d = c < mid - band ? c - (mid - band) : c > mid + band ? c - (mid + band) : 0;
+      const p = Math.max(-1, Math.min(1, d / (vh / 2 + half)));
       el.style.setProperty("--p", p.toFixed(3));
       el.style.setProperty("--pa", Math.abs(p).toFixed(3));
+    }
+    // the faded hero must not catch taps or focus
+    if (hero) {
+      const gone = scrollY > vh * 0.75;
+      if (gone !== heroInert) {
+        heroInert = gone;
+        hero.toggleAttribute("inert", gone);
+      }
     }
 
     // scroll velocity → world (spin/kick), decays inside the world

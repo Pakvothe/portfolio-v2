@@ -171,8 +171,11 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
     transition: opacity 1.5s ease;
   }
   .has-world .world-glow { opacity: 1; }
-  @media (max-aspect-ratio: 105/100) {
-    .world-glow { left: 50%; top: 33%; width: 95vmin; height: 95vmin; }
+  @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
+    .world-glow { left: 50%; top: 32%; width: 95vmin; height: 95vmin; }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-width: 767px) {
+    .world-glow { top: 50%; }
   }
 
   /* Portrait: the world sits in the upper part; text panels get a scrim. */
@@ -189,7 +192,7 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
   /* anchor jumps land with the heading high on screen, after the morph */
   .chapter:not(#main) { scroll-margin-top: -2rem; }
   @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
-    .chapter:not(#main) { scroll-margin-top: -38svh; }
+    .chapter:not(#main) { scroll-margin-top: -25svh; }
   }
   html:not(.has-world) #globe { visibility: hidden; }
   @media print {
@@ -226,11 +229,12 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
      Without JS or with reduced motion the vars stay unset → everything at rest. */
   .s-hero {
     transform: translate3d(0, calc(clamp(0, var(--p, 0), 1) * -90px), 0);
-    opacity: calc(1 - clamp(0, var(--p, 0), 1) * 1.6);
+    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.3) * 2.6, 1));
   }
   .s-par { transform: translate3d(0, calc(var(--p, 0) * -36px), 0); }
   .s-head .h-line { transform: scaleX(calc(1 - var(--pa, 0) * 0.8)); transform-origin: left; }
-  .s-head h2 { transform: translate3d(calc(var(--p, 0) * -18px), 0, 0); }
+  /* independent `translate` so the reveal's transform transition never lags it */
+  .s-head h2 { translate: calc(var(--p, 0) * -18px) 0; }
   .s-left, .s-right {
     transform: translate3d(calc(var(--pa, 0) * var(--dir, -1) * 48px), 0, 0) scale(calc(1 - var(--pa, 0) * 0.05));
     opacity: calc(1 - var(--pa, 0) * 0.7);
@@ -238,15 +242,14 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
   .s-right { --dir: 1; }
   .s-depth {
     transform: translate3d(calc(var(--pa, 0) * -14px), 0, 0) scale(calc(1 - var(--pa, 0) * 0.04));
-    opacity: calc(1 - var(--pa, 0) * 0.55);
+    opacity: calc(1 - var(--pa, 0) * 0.2);
     transform-origin: left center;
   }
   .s-lift {
     transform: translate3d(0, calc(var(--p, 0) * -22px + var(--pa, 0) * 18px), 0) scale(calc(1 - var(--pa, 0) * 0.06));
     opacity: calc(1 - var(--pa, 0) * 0.6);
   }
-  .s-zoom { transform: scale(calc(1.06 - var(--pa, 0) * 0.14)); opacity: calc(1 - var(--pa, 0) * 0.5); transform-origin: left center; }
-  [data-scrub] { will-change: transform; }
+  .s-zoom { transform: scale(calc(1 - var(--pa, 0) * 0.1)); opacity: calc(1 - var(--pa, 0) * 0.5); transform-origin: left center; }
 
   /* Word-by-word headings */
   .words .w { display: inline-block; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.8s; transition-delay: calc(var(--w) * 45ms); }

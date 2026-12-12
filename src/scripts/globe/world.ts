@@ -215,9 +215,9 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
   const rand = new Float32Array(N);
   for (let i = 0; i < N; i++) rand[i] = r();
   // shapes are generated lazily, the first time a segment needs them
-  const gens = [() => land, () => phone(N, r), () => network(N, r), () => stack(N, r), () => ring(N, r)];
+  const gens = [() => land, () => phone(N, rng(21)), () => network(N, rng(31)), () => stack(N, rng(41)), () => ring(N, rng(51))];
   const shapes: (Float32Array | undefined)[] = [land];
-  const shape = (i: number) => (shapes[i] ??= i === 0 ? land : shuffle(gens[i](), r));
+  const shape = (i: number) => (shapes[i] ??= i === 0 ? land : shuffle(gens[i](), rng(100 + i)));
 
   const SAMPLES = mobile ? 70 : 120;
   const arcPos: number[] = [], arcT: number[] = [], arcSeed: number[] = [];
@@ -395,15 +395,16 @@ export function createWorld({ canvas, mobile, reducedMotion }: WorldOptions): Wo
   }
 
   // Time-based frame budget: full rate (≤60 fps) while something moves,
-  // 30 fps ambient, 15 fps after 6 s without scroll/pointer input.
+  // 30 fps ambient on mobile (60 desktop), ~24 fps after 6 s without input.
   function frame(now: number) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
     const busy = Math.abs(chapter - shown) > 1e-3 || intro < 1 || Math.abs(energy) > 0.01;
     const idle = now - lastInput > 6000;
-    const budget = busy ? 15.5 : idle ? 66 : mobile ? 33 : 16.5;
-    if (now - lastDraw < budget) return;
-    lastDraw = now;
+    const budget = busy ? 0 : idle ? 41 : mobile ? 32 : 16;
+    const since = now - lastDraw;
+    if (since < budget - 1) return;
+    lastDraw = budget ? now - (since % budget) : now;
     draw(now);
   }
   function start() {
