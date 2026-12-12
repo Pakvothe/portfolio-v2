@@ -107,12 +107,12 @@ export const variants: Record<Variant, CvVariant> = {
     slug: "hybrid",
     fileName: "Resume_Franco_ortiz.pdf",
     headline:
-      "Technical Product Manager · Payments & cross-border fintech · ex Mobile Engineering Lead",
+      "Technical Product Manager · Payments & fintech · ex Mobile Engineering Lead",
     summary:
-      "Technical Product Manager at belo, a LatAm fintech with 4M+ users, after four years leading its mobile engineering. I run product for cross-border payments: roadmap, OKRs, payment-provider integrations in new countries and the SQL analysis behind every decision. I am most useful where regulation, payment providers and product have to fit in the same decision. I build with AI agents daily.",
+      "Technical Product Manager at belo, a LatAm fintech with 4M+ users, after four years leading its mobile engineering. I own every transaction in the app, local and cross-border: roadmap, OKRs, pricing, payment-provider integrations in new countries and my own analysis in SQL. I work best where regulation, providers and product meet. I build with AI agents daily.",
     roles: [
       ptmRole(
-        "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech.",
+        "Own the roadmap and OKRs for payments at a regulated fintech: every transaction in the app, local and cross-border.",
         [ptm.takeRate, ptm.crossBorder, ptm.analytics, ptm.integration, ptm.i18n, ptm.okr, ptm.planning, ptm.usLaunch],
       ),
       leadRole([lead.rewrite, lead.team, lead.architecture]),
@@ -130,12 +130,12 @@ export const variants: Record<Variant, CvVariant> = {
     slug: "product",
     fileName: "Resume_Franco_ortiz_Product.pdf",
     headline:
-      "Product Manager · Payments & cross-border fintech · engineering background",
+      "Product Manager · Payments & fintech · engineering background",
     summary:
-      "Product manager for cross-border payments at belo, a LatAm fintech with 4M+ users. I own the roadmap and OKRs of the squad (my format became the company standard), defined pricing principles adopted company-wide, and my analysis found revenue problems nobody was tracking. Four years leading the mobile team before this, so I write my own SQL and read the code before asking for an estimate.",
+      "Product manager for payments at belo, a LatAm fintech with 4M+ users. I own every transaction in the app, local and cross-border. My OKR format became the company standard, my pricing principle is the company guideline, and my analysis found revenue problems nobody was tracking. Before this I led the mobile team for four years, so I write my own SQL and read the code before asking for an estimate.",
     roles: [
       ptmRole(
-        "Own the roadmap and OKRs for the cross-border payments squad of a regulated fintech.",
+        "Own the roadmap and OKRs for payments at a regulated fintech: every transaction in the app, local and cross-border.",
         [ptm.takeRate, ptm.crossBorder, ptm.pricing, ptm.okr, ptm.analytics, ptm.routing, ptm.usLaunch],
       ),
       leadRole([lead.rewrite, lead.team]),
@@ -155,10 +155,10 @@ export const variants: Record<Variant, CvVariant> = {
     headline:
       "Engineering Lead · Mobile & Frontend · Technical Product Manager",
     summary:
-      "Engineering lead turned technical PM. Four years leading belo's frontend and mobile teams (4M+ users today): led the Flutter to React Native rewrite in five months, built the team through hiring and performance reviews, owned mobile architecture. Since 2026 I run product for cross-border payments, which means I bring the business context into architecture decisions and still run planning for squads without a tech lead.",
+      "Engineering lead turned technical PM. Four years leading belo's frontend and mobile teams (4M+ users today): led the Flutter to React Native rewrite in five months, built the team through hiring and performance reviews, owned mobile architecture. Since 2026 I run product for payments (every transaction in the app), which means I bring the business context into architecture decisions and still run planning for squads without a tech lead.",
     roles: [
       ptmRole(
-        "Run product for the cross-border payments squad, still hands-on with architecture and data.",
+        "Run product for payments, local and cross-border, still hands-on with architecture and data.",
         [ptm.integration, ptm.planning, ptm.i18n, ptm.takeRate, ptm.analytics, ptm.okr],
       ),
       leadRole([lead.rewrite, lead.team, lead.architecture, lead.web]),
