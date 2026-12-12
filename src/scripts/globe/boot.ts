@@ -130,8 +130,9 @@ export function bootMotion() {
       el.style.setProperty("--pa", Math.abs(p).toFixed(3));
     }
     // the faded hero must not catch taps or focus
-    if (hero) {
-      const gone = scrollY > vh * 0.75;
+    if (hero && !reduced) {
+      // inert only once the fade has finished (opacity 0 at p ≈ 0.68)
+      const gone = parseFloat(hero.style.getPropertyValue("--p") || "0") > 0.68;
       if (gone !== heroInert) {
         heroInert = gone;
         hero.toggleAttribute("inert", gone);

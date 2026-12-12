@@ -119,8 +119,17 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
 </html>
 
 <style is:global>
+  /* Metric-matched fallback: the late swap to Inter does not reflow the page. */
+  @font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial");
+    size-adjust: 107.12%;
+    ascent-override: 90.44%;
+    descent-override: 22.52%;
+    line-gap-override: 0%;
+  }
   * {
-    font-family: "Inter Variable", sans-serif;
+    font-family: "Inter Variable", "Inter Fallback", sans-serif;
   }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) {
