@@ -1,5 +1,6 @@
 ---
 import "@fontsource-variable/inter";
+import interUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
 interface Props {
   title: string;
@@ -14,9 +15,11 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>document.documentElement.classList.add("js")</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#18181b" />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
 
     <!-- SEO -->
     <title>{title}</title>
@@ -102,24 +105,26 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
     </script>
   </head>
   <body class="bg-background text-text">
-    <!-- Ambient floating glows -->
-    <div class="ambient-glow ambient-glow-1"></div>
-    <div class="ambient-glow ambient-glow-2"></div>
-    <div class="ambient-glow ambient-glow-3"></div>
-    <div class="ambient-glow ambient-glow-4"></div>
-    <div class="ambient-glow ambient-glow-5"></div>
-    <div class="ambient-glow ambient-glow-6"></div>
+    <div class="world-glow" aria-hidden="true"></div>
+    <canvas id="globe" aria-hidden="true"></canvas>
 
     <main class="relative z-10">
       <slot />
     </main>
+    <script>
+      import { bootMotion } from "../scripts/globe/boot";
+      bootMotion();
+    </script>
   </body>
 </html>
 
 <style is:global>
   * {
-    scroll-behavior: smooth;
     font-family: "Inter Variable", sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 
   body {
@@ -141,95 +146,74 @@ const ogImage = "https://franco-ortiz.com/og-image.webp";
     transform-origin: center center;
   }
 
-  .ambient-glow {
+  #globe {
     position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
     z-index: 0;
-    will-change: transform;
+    pointer-events: none;
+  }
+  /* Soft glow where the world sits: CSS, not GPU shader. */
+  .world-glow {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    width: 70vmin;
+    height: 70vmin;
+    left: 75%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.13), transparent 65%);
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  .has-world .world-glow { opacity: 1; }
+  @media (max-aspect-ratio: 105/100) {
+    .world-glow { left: 50%; top: 33%; width: 95vmin; height: 95vmin; }
   }
 
-  .ambient-glow-1 {
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.10) 0%, transparent 70%);
-    animation: float-1 16s ease-in-out infinite;
+  /* Portrait: the world sits in the upper part; text panels get a scrim. */
+  @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
+    .scrim {
+      background: rgba(24, 24, 27, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 1.25rem;
+      padding: 1.5rem 1.25rem;
+      margin-inline: -0.25rem;
+    }
   }
-
-  .ambient-glow-2 {
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, rgba(251, 191, 36, 0.08) 0%, transparent 70%);
-    animation: float-2 21s ease-in-out infinite;
+  .chapter { position: relative; z-index: 1; }
+  /* Portrait: every chapter after the hero opens with an empty "stage" where the morph plays. */
+  @media not all and (min-aspect-ratio: 105/100) and (min-width: 768px) {
+    .chapter + .chapter { padding-top: 50svh !important; }
   }
-
-  .ambient-glow-3 {
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.06) 0%, transparent 70%);
-    animation: float-3 14s ease-in-out infinite;
+  .link { color: #f59e0b; font-weight: 600; text-underline-offset: 4px; }
+  .link:hover { color: #fbbf24; text-decoration: underline; }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.2rem;
+    border-radius: 9999px; border: 1px solid rgba(245, 158, 11, 0.35); color: #f59e0b; font-weight: 600;
+    transition: background-color 0.2s, border-color 0.2s;
   }
+  .btn-outline:hover { background: rgba(245, 158, 11, 0.1); border-color: #f59e0b; }
+  :focus-visible { outline: 2px solid #f59e0b; outline-offset: 3px; border-radius: 4px; }
 
-  .ambient-glow-4 {
-    width: 550px;
-    height: 550px;
-    background: radial-gradient(circle, rgba(251, 191, 36, 0.07) 0%, transparent 70%);
-    animation: float-4 18s ease-in-out infinite;
+  /* Reveal system: content is visible without JS; JS-gated hidden state. */
+  [data-reveal] {
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+    transition-delay: calc(var(--i, 0) * 80ms);
   }
-
-  .ambient-glow-5 {
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, transparent 70%);
-    animation: float-5 23s ease-in-out infinite;
-  }
-
-  .ambient-glow-6 {
-    width: 350px;
-    height: 350px;
-    background: radial-gradient(circle, rgba(251, 191, 36, 0.05) 0%, transparent 70%);
-    animation: float-6 12s ease-in-out infinite;
-  }
-
-  @keyframes float-1 {
-    0%, 100% { top: 5%; left: 70%; }
-    25% { top: 25%; left: 10%; }
-    50% { top: 45%; left: 80%; }
-    75% { top: 15%; left: 40%; }
-  }
-
-  @keyframes float-2 {
-    0%, 100% { top: 55%; left: 5%; }
-    25% { top: 35%; left: 65%; }
-    50% { top: 15%; left: 25%; }
-    75% { top: 65%; left: 55%; }
-  }
-
-  @keyframes float-3 {
-    0%, 100% { top: 75%; left: 75%; }
-    25% { top: 45%; left: 85%; }
-    50% { top: 25%; left: 45%; }
-    75% { top: 55%; left: 15%; }
-  }
-
-  @keyframes float-4 {
-    0%, 100% { top: 30%; left: 90%; }
-    25% { top: 70%; left: 30%; }
-    50% { top: 10%; left: 60%; }
-    75% { top: 80%; left: 80%; }
-  }
-
-  @keyframes float-5 {
-    0%, 100% { top: 85%; left: 40%; }
-    25% { top: 10%; left: 75%; }
-    50% { top: 60%; left: 10%; }
-    75% { top: 35%; left: 90%; }
-  }
-
-  @keyframes float-6 {
-    0%, 100% { top: 20%; left: 20%; }
-    25% { top: 80%; left: 60%; }
-    50% { top: 50%; left: 90%; }
-    75% { top: 10%; left: 50%; }
+  .js [data-reveal]:not(.in) { opacity: 0; transform: translateY(28px); }
+  .js [data-reveal="left"]:not(.in) { transform: translateX(-32px); }
+  .js [data-reveal="scale"]:not(.in) { transform: scale(0.94); }
+  /* Word-by-word headings */
+  .words .w { display: inline-block; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.8s; transition-delay: calc(var(--w) * 45ms); }
+  .js .words:not(.in) .w { opacity: 0; transform: translateY(0.6em) rotate(3deg); }
+  .js .words:not(.in) { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal], .words .w { transition: none !important; }
+    .js [data-reveal]:not(.in), .js .words:not(.in) .w { opacity: 1; transform: none; }
   }
 </style>

@@ -1,92 +1,133 @@
 ---
 import { Icon } from "astro-icon/components";
+
+const stats = [
+  { value: "3.5M+", label: "users on the app I rebuilt" },
+  { value: "11 days", label: "new-country rail, kickoff to release" },
+  { value: "96%", label: "revenue metric error caught" },
+];
+
+const phrases = [
+  "Payment rails, pricing and the SQL behind them",
+  "Ex mobile lead, 3.5M users on React Native",
+  "Building with AI agents every day",
+  "Building i1n.ai on the side",
+];
+
+const socials = [
+  { label: "GitHub", href: "https://github.com/Pakvothe", icon: "simple-icons:github" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/franco-david-ortiz/", icon: "simple-icons:linkedin" },
+  { label: "X", href: "https://x.com/fortiz_dev", icon: "simple-icons:x" },
+  { label: "Email", href: "mailto:fr.dv.ortiz@gmail.com?Subject=Job%20Offer", icon: "lucide:mail" },
+];
 ---
 
-<section id="main" role="banner" aria-label="Introduction" class="relative h-screen">
-  <div
-    class="max-w-[700px] m-auto h-full w-full flex flex-col justify-center items-center px-4"
-    role="contentinfo"
-  >
-    <p class="text-xs sm:text-sm font-medium tracking-widest uppercase text-primary mb-4">Welcome</p>
-    <h1 class="text-4xl sm:text-7xl font-bold text-text text-center">
-      Franco Ortiz
-    </h1>
-    <p class="text-sm sm:text-xl text-secondary/70 mt-4 text-center px-4">
-      Technical Product Manager · Payments & cross-border fintech · ex Mobile Engineering Lead
-    </p>
-    <div class="flex text-sm sm:text-lg mt-3 text-accent/70">
-      <span id="type-animation"></span>
-      <span class="type-cursor">|</span>
-    </div>
+<section id="main" data-chapter="Hello" aria-label="Introduction" class="chapter relative min-h-screen min-h-[100svh] flex">
+  <div class="chapter-col w-full max-w-6xl mx-auto px-6 md:pl-24 md:pr-8 flex flex-col justify-end land:justify-center pb-28 land:pb-0">
+    <div class="max-w-xl scrim">
+      <p class="intro text-[11px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-primary mb-5" style="--d:0">
+        Technical Product Manager · belo
+      </p>
+      <h1 class="intro intro-solid text-5xl sm:text-7xl lg:text-8xl font-bold leading-[0.95] tracking-tight text-text" style="--d:1">
+        Franco <br />Ortiz
+      </h1>
+      <p class="intro intro-solid text-base sm:text-xl text-secondary/80 mt-6 leading-relaxed" style="--d:2">
+        I run product for cross-border payments at a LatAm fintech. I got here from the code side, after four years leading mobile engineering.
+      </p>
 
-    <!-- Social shortcuts -->
-    <div class="flex gap-6 mt-8">
-      <a aria-label="github" href="https://github.com/Pakvothe" target="_blank" rel="noreferrer" class="social-icon">
-        <Icon name="simple-icons:github" class="w-5 h-5 text-secondary hover:text-accent transition-colors duration-200" />
-      </a>
-      <a aria-label="linkedin" href="https://www.linkedin.com/in/franco-david-ortiz/" target="_blank" rel="noreferrer" class="social-icon">
-        <Icon name="simple-icons:linkedin" class="w-5 h-5 text-secondary hover:text-accent transition-colors duration-200" />
-      </a>
-      <a aria-label="x" href="https://x.com/fortiz_dev" target="_blank" rel="noreferrer" class="social-icon">
-        <Icon name="simple-icons:x" class="w-5 h-5 text-secondary hover:text-accent transition-colors duration-200" />
-      </a>
-      <a aria-label="email" href="mailto:fr.dv.ortiz@gmail.com?Subject=Job%20Offer" target="_blank" rel="noreferrer" class="social-icon">
-        <Icon name="lucide:mail" class="w-5 h-5 text-secondary hover:text-accent transition-colors duration-200" />
-      </a>
+      <div class="intro rotator mt-4 text-sm sm:text-base text-accent/80" style="--d:3" aria-hidden="true">
+        {phrases.map((p, i) => <span class={i === 0 ? "on" : ""}>{p}</span>)}
+      </div>
+
+      <div class="intro flex flex-wrap items-center gap-3 mt-8" style="--d:4">
+        <a href="#works" class="btn-primary">See the work</a>
+        <a href="/Resume_Franco_ortiz.pdf" class="btn-ghost" target="_blank" rel="noopener">Resume (PDF)</a>
+        <div class="flex gap-1 ml-1">
+          {socials.map((s) => (
+            <a aria-label={s.label} href={s.href} target="_blank" rel="noopener noreferrer" class="social-icon">
+              <Icon name={s.icon} class="w-5 h-5" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <dl class="intro grid grid-cols-3 gap-4 sm:gap-8 mt-12 max-w-lg" style="--d:5">
+        {stats.map((s, i) => (
+          <div class="stat" style={`--s:${i}`}>
+            <dt class="order-2 block text-[11px] sm:text-xs text-secondary/60 mt-1 leading-snug">{s.label}</dt>
+            <dd class="order-1 text-2xl sm:text-4xl font-bold text-text tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </div>
+
+  <a href="#me" aria-label="Scroll to About" class="scroll-hint hidden md:flex"><span></span></a>
 </section>
 
 <style>
-  .type-cursor {
-    animation: blink 1s step-end infinite;
-    margin-left: 2px;
+  .intro {
+    animation: intro 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+    animation-delay: calc(var(--d) * 90ms + 80ms);
   }
+  @keyframes intro { from { opacity: 0; transform: translateY(18px); } }
+  /* h1 + lead stay opaque so they are LCP candidates on first paint */
+  .intro-solid { animation-name: intro-solid; }
+  @keyframes intro-solid { from { transform: translateY(14px); } }
 
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
+  .stat { display: flex; flex-direction: column; }
+  .stat dd { position: relative; }
+  .stat dd::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: linear-gradient(90deg, #f59e0b, transparent);
+    transform-origin: left; animation: line 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+    animation-delay: calc(900ms + var(--s) * 150ms);
+  }
+  @keyframes line { from { transform: scaleX(0); } }
+
+  /* Rotating phrase: fixed 2-line box, crossfade, no layout shift */
+  .rotator { position: relative; height: 3em; }
+  .rotator span {
+    position: absolute; inset: 0; opacity: 0; transform: translateY(6px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .rotator span.on { opacity: 1; transform: none; }
+  @media (min-width: 640px) { .rotator { height: 1.6em; } }
+
+  .btn-primary, .btn-ghost {
+    display: inline-flex; align-items: center; height: 44px; padding: 0 1.25rem;
+    border-radius: 9999px; font-size: 0.9rem; font-weight: 600;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn-primary { background: #f59e0b; color: #18181b; }
+  .btn-primary:hover { background: #fbbf24; transform: translateY(-2px); }
+  .btn-ghost { border: 1px solid rgba(212, 212, 216, 0.25); color: #fafafa; }
+  .btn-ghost:hover { border-color: #f59e0b; transform: translateY(-2px); }
+
+  .social-icon { display: grid; place-items: center; width: 44px; height: 44px; color: rgba(212, 212, 216, 0.7); transition: color 0.2s; }
+  .social-icon:hover { color: #fbbf24; }
+
+  .scroll-hint {
+    position: absolute; left: 50%; bottom: 2rem; width: 22px; height: 36px;
+    transform: translateX(-50%); border: 1.5px solid rgba(212, 212, 216, 0.3); border-radius: 12px; justify-content: center;
+  }
+  .scroll-hint span { width: 3px; height: 7px; margin-top: 7px; border-radius: 2px; background: #f59e0b; animation: wheel 1.8s ease-in-out infinite; }
+  @keyframes wheel { 60% { transform: translateY(10px); opacity: 0; } 61% { transform: none; opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro, .stat dd::after, .scroll-hint span { animation: none; }
   }
 </style>
 
 <script>
-  const phrases = [
-    "Running product for cross-border payments at belo",
-    "Ex mobile engineering lead, 3.5M users on React Native",
-    "Building with AI agents every day",
-    "Building i1n.ai on the side",
-  ];
-
-  const el = document.getElementById("type-animation")!;
-  let phraseIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-
-  function type() {
-    const current = phrases[phraseIndex];
-
-    if (!isDeleting) {
-      el.textContent = current.slice(0, charIndex + 1);
-      charIndex++;
-
-      if (charIndex === current.length) {
-        setTimeout(() => { isDeleting = true; type(); }, 2000);
-        return;
-      }
-      setTimeout(type, 50);
-    } else {
-      el.textContent = current.slice(0, charIndex - 1);
-      charIndex--;
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        setTimeout(type, 300);
-        return;
-      }
-      setTimeout(type, 30);
-    }
+  const spans = document.querySelectorAll<HTMLElement>(".rotator span");
+  if (spans.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      spans[i].classList.remove("on");
+      i = (i + 1) % spans.length;
+      spans[i].classList.add("on");
+    }, 3200);
   }
-
-  type();
 </script>

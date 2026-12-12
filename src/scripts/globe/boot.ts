@@ -1,0 +1,117 @@
+/**
+ * Scroll choreography + deferred WebGL world.
+ * - DOM motion (reveals, chapter HUD, active nav, timeline rail) runs without WebGL.
+ * - The world loads after `load` + idle so it never competes with LCP.
+ */
+const SECTIONS = ["main", "me", "works", "projects", "contact"];
+
+type ChapterListener = (p: number) => void;
+
+function chapterProgress(tops: number[], vh: number): number {
+  // Morph into section k while its top travels from 90% to 30% of the viewport.
+  let p = 0;
+  for (let k = 1; k < tops.length; k++) {
+    const top = tops[k] - window.scrollY;
+    p += Math.min(1, Math.max(0, (vh * 0.9 - top) / (vh * 0.6)));
+  }
+  return p;
+}
+
+export function bootMotion() {
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // --- Reveal on view ------------------------------------------------------
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+  document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+
+  // --- Scroll-linked state ---------------------------------------------------
+  const sections = SECTIONS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
+  const hudNum = document.getElementById("hud-num");
+  const hudLabel = document.getElementById("hud-label");
+  const hudBar = document.getElementById("hud-bar");
+  const rails = document.querySelectorAll<HTMLElement>("[data-rail]");
+  const listeners: ChapterListener[] = [];
+
+  let tops: number[] = [];
+  let vh = innerHeight;
+  let maxScroll = 1;
+  const measure = () => {
+    vh = innerHeight;
+    tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  };
+  measure();
+  new ResizeObserver(() => { measure(); onScroll(); }).observe(document.body);
+
+  let active = -1;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const p = chapterProgress(tops, vh);
+    for (const l of listeners) l(p);
+
+    const idx = Math.min(sections.length - 1, Math.round(p));
+    if (idx !== active) {
+      active = idx;
+      navLinks.forEach((a) => {
+        if (a.getAttribute("href") === `#${SECTIONS[idx]}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      if (hudNum) hudNum.textContent = String(idx + 1).padStart(2, "0");
+      if (hudLabel) hudLabel.textContent = sections[idx]?.dataset.chapter ?? "";
+    }
+    if (hudBar) hudBar.style.transform = `scaleX(${(scrollY / maxScroll).toFixed(4)})`;
+
+    for (const rail of rails) {
+      const r = rail.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) continue;
+      const fill = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
+      rail.style.setProperty("--fill", fill.toFixed(4));
+    }
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  update();
+
+  // --- WebGL world (progressive enhancement) --------------------------------
+  const canvas = document.getElementById("globe") as HTMLCanvasElement | null;
+  if (!canvas) return;
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  if (nav.connection?.saveData || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2)) return;
+
+  const mobile = matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+  const load = async () => {
+    try {
+      const { createWorld } = await import("./world");
+      const world = createWorld({ canvas, mobile, reducedMotion: reduced });
+      if (!world) return;
+      root.classList.add("has-world");
+      listeners.push((p) => world.setChapter(p));
+      world.setChapter(chapterProgress(tops, vh));
+    } catch (err) {
+      console.warn("world disabled", err);
+    }
+  };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void })
+    .requestIdleCallback;
+  const idle = (cb: () => void) => (ric ? ric(cb, { timeout: 1500 }) : setTimeout(cb, 200));
+  if (document.readyState === "complete") idle(load);
+  else addEventListener("load", () => idle(load), { once: true });
+}
