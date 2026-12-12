@@ -36,17 +36,17 @@ import { workData } from "../utils/work-data";
       <details data-reveal class="case mt-16" id="case">
         <summary>
           <span class="case-eyebrow">Case study</span>
-          <span class="case-k tabular-nums">30% → 8%</span>
+          <span class="case-k">Average ≠ answer</span>
           <span class="case-title">The fail rate that wasn't the problem</span>
           <span class="case-more" aria-hidden="true">Read the case</span>
         </summary>
         <div class="case-body">
           <h4>The problem</h4>
-          <p>Card purchases were failing 30% of the time against a target of 23% or less. The number was going around as a reason to cut back on card payment rails, and a fraud spike on deposits in one country was pushing the same way: shut it down.</p>
+          <p>Card purchases were failing well above target, and the number was being used as a reason to cut back on card payment rails. A fraud spike on deposits in one country was pushing the same way: shut it down.</p>
           <h4>What I did</h4>
-          <p>I looked at the distribution instead of the average. 85% of the failures were insufficient funds, and most of them came from very small purchases: people testing the card or paying with an empty balance. Leaving out purchases under USD 20, the fail rate was 8%. The rails were fine. With fraud it was similar: the losses came from a narrow pattern of new users, not from the rail as a whole.</p>
+          <p>I looked at the distribution instead of the average. Most failures were insufficient funds on very small purchases: people testing the card or paying with an empty balance. Without them, the fail rate was a fraction of the headline number. The rails were fine. Fraud was similar: the losses came from a narrow pattern of new users, not from the rail as a whole.</p>
           <h4>The decision</h4>
-          <p>We kept the rails on. For fraud we added limits aimed at that pattern (a cap per deposit and per payment link) instead of closing deposits for the whole country. The link limit was in production the next day.</p>
+          <p>We kept the rails on. For fraud we added limits aimed at that pattern instead of closing deposits for the whole country. The first one was in production the next day.</p>
           <h4>The result</h4>
           <p>No rail was shut down because of the wrong number, and the team now reads fail rate by segment instead of a single average.</p>
         </div>
